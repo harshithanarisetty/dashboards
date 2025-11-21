@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station-S Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: rgba(37, 99, 235, 0.1);
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #0f172a;
+            --dark-card: #1e293b;
+            --light: #ffffff;
+            --gray: #94a3b8;
+            --gray-light: #f1f5f9;
+            --border: #334155;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--gray-light);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .logo-text span {
+            color: var(--primary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--dark-card);
+            color: var(--gray);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-left: 4px solid var(--primary);
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--light);
+        }
+
+        .card-change {
+            font-size: 13px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-change.negative {
+            color: var(--error);
+        }
+
+        .chart-card {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            height: 100%;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--light);
+        }
+
+        .chart-actions select {
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--dark-card);
+            padding: 6px 12px;
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .small-chart-wrapper {
+            position: relative;
+            height: 200px;
+        }
+
+        .border-bottom-custom {
+            border-bottom: 1px solid var(--border) !important;
+        }
+
+        @media (max-width: 768px) {
+            .logo-text {
+                font-size: 20px;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+            
+            .small-chart-wrapper {
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .chart-wrapper {
+                height: 200px;
+            }
+            
+            .small-chart-wrapper {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container p-3 p-md-4">
+        <!-- Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 pb-3 border-bottom-custom">
+            <div class="logo d-flex align-items-center mb-3 mb-md-0">
+                <div class="logo-icon">S</div>
+                <div class="logo-text ms-2">Station<span>-S</span></div>
+            </div>
+            
+            <!-- <div class="user-info d-flex align-items-center">
+                <div class="user-avatar me-2">JD</div>
+                <div>
+                    <div class="fw-semibold">John Doe</div>
+                    <div class="small text-gray">Admin</div>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- Filters -->
+        <div class="d-flex flex-wrap gap-2 gap-md-3 mb-4">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="week">Last 7 Days</button>
+            <button class="filter-btn" data-filter="month">Last 30 Days</button>
+            <button class="filter-btn" data-filter="year">This Year</button>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-briefcase"></i>
+                        Active Projects
+                    </div>
+                    <div class="card-value">24</div>
+                    <div class="card-change">
+                        <i class="fas fa-arrow-up"></i>
+                        +3 this month
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-users"></i>
+                        Total Customers
+                    </div>
+                    <div class="card-value">1,248</div>
+                    <div class="card-change">
+                        <i class="fas fa-arrow-up"></i>
+                        +12% from last month
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Monthly Revenue
+                    </div>
+                    <div class="card-value">$86,420</div>
+                    <div class="card-change">
+                        <i class="fas fa-arrow-up"></i>
+                        +8.5% growth
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fas fa-tasks"></i>
+                        Project Completion
+                    </div>
+                    <div class="card-value">78%</div>
+                    <div class="card-change negative">
+                        <i class="fas fa-arrow-down"></i>
+                        -2% from last month
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-3 mb-4">
+            <!-- Line/Area Chart -->
+            <div class="col-12 col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Revenue Growth</div>
+                        <div class="chart-actions">
+                            <select id="revenuePeriod" class="form-select form-select-sm">
+                                <option>Last 6 Months</option>
+                                <option>Last Year</option>
+                                <option>All Time</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="col-12 col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Project Distribution</div>
+                        <div class="chart-actions">
+                            <select id="piePeriod" class="form-select form-select-sm">
+                                <option>Current</option>
+                                <option>Previous Quarter</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Small Charts Section -->
+        <div class="row g-3">
+            <!-- Vertical Bar Chart -->
+            <div class="col-12 col-md-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Customer Growth</div>
+                    </div>
+                    <div class="small-chart-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Small Line Chart -->
+            <div class="col-12 col-md-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Monthly Performance</div>
+                    </div>
+                    <div class="small-chart-wrapper">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Sample data for different time periods
+        const dataByPeriod = {
+            all: {
+                projects: 24,
+                customers: 1248,
+                revenue: 86420,
+                completion: 78
+            },
+            today: {
+                projects: 2,
+                customers: 18,
+                revenue: 2840,
+                completion: 85
+            },
+            week: {
+                projects: 8,
+                customers: 64,
+                revenue: 15200,
+                completion: 82
+            },
+            month: {
+                projects: 24,
+                customers: 1248,
+                revenue: 86420,
+                completion: 78
+            },
+            year: {
+                projects: 142,
+                customers: 8560,
+                revenue: 985200,
+                completion: 76
+            }
+        };
+
+        // Filter buttons functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Get the filter type
+                const filterType = this.getAttribute('data-filter');
+                
+                // Update the dashboard data based on filter
+                updateDashboardData(filterType);
+            });
+        });
+
+        // Function to update dashboard data based on selected filter
+        function updateDashboardData(period) {
+            const data = dataByPeriod[period];
+            
+            // Update stat cards
+            const cards = document.querySelectorAll('.card');
+            cards[0].querySelector('.card-value').textContent = data.projects;
+            cards[1].querySelector('.card-value').textContent = data.customers.toLocaleString();
+            cards[2].querySelector('.card-value').textContent = '$' + data.revenue.toLocaleString();
+            cards[3].querySelector('.card-value').textContent = data.completion + '%';
+            
+            // In a real application, you would also update the charts here
+            console.log('Dashboard updated for period:', period);
+        }
+
+        // Revenue Chart (Line/Area Chart)
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [52000, 61000, 65000, 72000, 78000, 86420],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        const pieChart = new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Web Development', 'Mobile Apps', 'UI/UX Design', 'Consulting', 'Other'],
+                datasets: [{
+                    data: [35, 25, 20, 15, 5],
+                    backgroundColor: [
+                        '#2563eb',
+                        '#7c3aed',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Bar Chart
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        const barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'New Customers',
+                    data: [120, 150, 180, 210, 190, 248],
+                    backgroundColor: '#10b981',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Small Line Chart
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        const lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Performance',
+                    data: [65, 72, 80, 78],
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Filter change handlers for dropdowns
+        document.getElementById('revenuePeriod').addEventListener('change', function() {
+            console.log('Revenue period changed to:', this.value);
+            // In a real app, you would update the chart data
+        });
+
+        document.getElementById('piePeriod').addEventListener('change', function() {
+            console.log('Pie chart period changed to:', this.value);
+            // In a real app, you would update the chart data
+        });
+    </script>
+</body>
+</html>

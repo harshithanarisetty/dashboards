@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station-S Dashboard</title>
+
+    <!-- 1. Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- 2. Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- 3. Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4154f1;
+            --secondary: #717ff5;
+            --success: #2eca6a;
+            --info: #0dcaf0;
+            --warning: #ff771d;
+            --danger: #dc3545;
+            --text-dark: #012970;
+            --text-muted: #899bbd;
+            --bg-body: #f6f9ff;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: "Open Sans", sans-serif;
+            color: #444444;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1400px;
+        }
+
+        /* --- General Card Styling --- */
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0px 0 30px rgba(1, 41, 112, 0.1);
+            margin-bottom: 30px;
+            background-color: var(--card-bg);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .card-title {
+            padding: 0 0 15px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-family: "Poppins", sans-serif;
+            margin-bottom: 0;
+        }
+        
+        .card-title span {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* --- 1. Header Stat Cards Styling --- */
+        .stat-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0px 0 30px rgba(1, 41, 112, 0.1);
+            transition: all 0.3s ease-in-out;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .stat-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--text-dark); line-height: 1; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px; }
+        .stat-description { font-size: 12px; color: var(--text-muted); }
+
+        .stat-card.primary { border-bottom: 3px solid var(--primary); }
+        .stat-card.primary .stat-icon { background: #f6f6fe; color: var(--primary); }
+        .stat-card.success { border-bottom: 3px solid var(--success); }
+        .stat-card.success .stat-icon { background: #e0f8e9; color: var(--success); }
+        .stat-card.info { border-bottom: 3px solid #4895ef; }
+        .stat-card.info .stat-icon { background: #eef2f5; color: #4895ef; }
+        .stat-card.warning { border-bottom: 3px solid var(--warning); }
+        .stat-card.warning .stat-icon { background: #ffecdf; color: var(--warning); }
+
+        /* --- 2. Welcome Card Styling --- */
+        .card-welcome {
+            background: linear-gradient(135deg, #6B73FF 0%, #000DFF 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-icon-box {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4e54c8;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-title { font-size: 22px; font-weight: 600; margin-bottom: 2px; }
+        .welcome-subtitle { font-size: 15px; opacity: 0.9; }
+        .budget-label { font-size: 13px; opacity: 0.8; margin-bottom: 2px; }
+        .budget-value { font-size: 22px; font-weight: 700; }
+        .vertical-divider { width: 1px; background-color: rgba(255,255,255,0.2); margin: 0 20px; }
+        .target-illustration {
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 140px;
+            color: rgba(255,255,255,0.15);
+            transform: rotate(-15deg);
+            pointer-events: none;
+        }
+
+        /* --- 3. Mini Stat Cards Styling --- */
+        .card-mini {
+            border: none;
+            border-radius: 20px;
+            padding: 30px;
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .card-mint { background-color: #d1f3f1; color: #006d66; }
+        .card-pink { background-color: #ffe2e6; color: #8f2c39; }
+        .mini-label { font-size: 15px; margin-bottom: 5px; opacity: 0.8; font-weight: 500; }
+        .mini-value { font-size: 28px; font-weight: 700; }
+        .mini-badge { font-size: 13px; font-weight: 600; margin-left: 8px; }
+        .mini-chart-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            overflow: hidden;
+        }
+
+        /* --- 4. Product Table Styles (Revenue Section) --- */
+        
+        /* Custom Tabs */
+        .nav-pills-custom {
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .nav-pills-custom .nav-link {
+            background-color: #f3f4f6;
+            color: #525252;
+            border-radius: 12px;
+            padding: 10px 25px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .nav-pills-custom .nav-link:hover {
+            background-color: #e5e7eb;
+        }
+        .nav-pills-custom .nav-link.active {
+            background-color: #6B73FF; /* Purple */
+            color: white;
+            box-shadow: 0 4px 12px rgba(107, 115, 255, 0.3);
+        }
+
+        /* Product Icons */
+        .product-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        /* Gradients for Icons */
+        .icon-minecraft { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #d63384; }
+        .icon-web { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color: #6f42c1; }
+        .icon-modernize { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); color: #0dcaf0; }
+        .icon-dashboard { background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); color: #0d6efd; }
+
+        /* Table Typography */
+        .table-product {
+            width: 100%;
+            vertical-align: middle;
+        }
+        .table-product th {
+            font-weight: 500;
+            color: #899bbd;
+            border-bottom: none;
+            padding-bottom: 15px;
+        }
+        .table-product td {
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        .table-product tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .product-title { font-weight: 600; font-size: 15px; color: #333; margin-bottom: 2px; }
+        .product-subtitle { font-size: 13px; color: #899bbd; }
+        .progress-val { color: #6c757d; font-size: 14px; }
+
+        /* Priority Badges */
+        .badge-custom {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .badge-medium { background-color: #fff8e6; color: #ffb020; }
+        .badge-high { background-color: #ffe2e5; color: #fa5a7d; }
+        .badge-low { background-color: #e6fffa; color: #00bfa5; }
+        .badge-very-high { background-color: #e0f2f1; color: #26a69a; }
+
+        .budget-text { font-weight: 600; color: #444; }
+
+        /* --- Filter Dropdown --- */
+        .filter { position: absolute; right: 20px; top: 20px; z-index: 9; }
+        .filter .icon { color: #aab7cf; padding: 5px; cursor: pointer; }
+        .filter .icon:hover { color: var(--primary); }
+        
+        /* Chart Heights */
+        #reportsChart { min-height: 365px; }
+        #trafficChart { min-height: 400px; }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-4 fw-bold" style="color: var(--text-dark);">Station-S Dashboard</h3>
+            </div>
+        </div>
+        <!-- ========================= SECTION 2: REPORTS & WELCOME UI ========================= -->
+        <div class="row g-4 mb-4">
+            <!-- RIGHT: New UI (4 Columns) -->
+            <div class="col-lg-4">
+                
+                <!-- 1. Welcome Back Card -->
+                <div class="card card-welcome mb-4">
+                    <div class="card-body p-5">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="welcome-icon-box me-3">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="welcome-subtitle">Z.apps</div>
+                                <div class="welcome-title">200,000+</div>
+                            </div>
+                        </div>
+                        <div class="d-flex mt-4 position-relative" style="z-index: 2;">
+                            <div>
+                                <div class="budget-label">Downloads</div>
+                                <div class="budget-value">200,000</div>
+                            </div>
+                            <div class="vertical-divider"></div>
+                            <div>
+                                <div class="budget-label">Active users</div>
+                                <div class="budget-value">56,000</div>
+                            </div>
+                        </div>
+                        <!-- Target Illustration -->
+                        <i class="fas fa-bullseye target-illustration"></i>
+                    </div>
+                </div>
+
+                <!-- 2. Mini Stats Row -->
+                <div class="row g-4">
+                    <!-- Products Launched -->
+                    <div class="col-6">
+                        <div class="card card-mini card-mint mb-0">
+                            <div>
+                                <div class="mini-label">Products Launched</div>
+                                <div class="d-flex align-items-baseline">
+                                    <span class="mini-value">6</span>
+                                    <span class="mini-badge">4 Z apps</span>
+                                </div>
+                            </div>
+                            <div class="mini-chart-container">
+                                <div id="customersSparkline"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Avg Time to Go-Live -->
+                    <div class="col-6">
+                        <div class="card card-mini card-pink mb-0">
+                            <div>
+                                <div class="mini-label">Avg Time to Go-Live</div>
+                                <div class="d-flex align-items-baseline">
+                                    <span class="mini-value">&lt;4</span>
+                                    <span class="mini-badge">Pilot+Prod</span>
+                                </div>
+                            </div>
+                            <div class="mini-chart-container">
+                                <div id="projectsSparkline"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- End Right Column -->
+
+            <!-- LEFT: Reports Chart (8 Columns) -->
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="filter">
+                        <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                            <li class="dropdown-header text-start"><h6>Filter</h6></li>
+                            <li><a class="dropdown-item" href="#">Last 12 Months</a></li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Users / Revenue <span id="reportFilterLabel">(Last 12 Months)</span></h5>
+                        <div id="reportsChart"></div>
+                        <!-- Added the +78% text overlay -->
+                        <div class="text-end pe-3 mt-2">
+                            <h3 class="fw-bold text-muted">+78%</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End Row -->
+
+
+        <!-- ========================= SECTION 3: CHARTS (TRAFFIC & BAR) ========================= -->
+        <div class="row g-4 mb-4">
+            <!-- Website Traffic -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="filter">
+                        <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                            <li><a class="dropdown-item" href="#">Today</a></li>
+                        </ul>
+                    </div>
+                    <div class="card-body pb-0">
+                        <h5 class="card-title">Revenue / User Breakdown</h5>
+                        <div id="trafficChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Fact-Ops Clients Growth</h5>
+                        <div style="height: 400px; position: relative;">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ========================= SECTION 4: PRODUCT OVERVIEW ========================= -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Header: Title & Dropdown -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="card-title m-0">Product Overview</h5>
+                            <select class="form-select form-select-sm w-auto" style="border-radius: 8px; color: #525252;">
+                                <option>Sep 2024</option>
+                                <option>Oct 2024</option>
+                            </select>
+                        </div>
+
+                        <!-- Nav Pills (Tabs) -->
+                        <ul class="nav nav-pills nav-pills-custom">
+                            <li class="nav-item">
+                                <button class="nav-link active" type="button">
+                                    <i class="bi bi-grid-fill"></i>All
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" type="button">
+                                    <i class="bi bi-phone"></i> Z.apps 
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" type="button">
+                                    <i class="bi bi-calculator"></i> Fact-Ops
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Table -->
+                        <div class="table-responsive">
+                            <table class="table table-product table-borderless">
+                                <thead>
+                                    <tr>
+                                        <th>Assigned</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Item 1: Engage -->
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="product-icon-box icon-dashboard me-3">
+                                                    <i class="fas fa-circle-nodes"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="product-title">Engage</div>
+                                                    <div class="product-subtitle">Pilot customers</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="progress-val">Z.apps</td>
+                                        <td><span class="badge badge-custom badge-medium">Pilot</span></td>
+                                        <td class="text-end budget-text">12</td>
+                                    </tr>
+
+                                    <!-- Item 2: Hire/Krraze -->
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="product-icon-box icon-web me-3">
+                                                    <i class="fas fa-briefcase"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="product-title">Hire</div>
+                                                    <div class="product-subtitle">Automations</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="progress-val">Automations</td>
+                                        <td><span class="badge badge-custom badge-very-high">Live</span></td>
+                                        <td class="text-end budget-text">40,000+</td>
+                                    </tr>
+
+                                    <!-- Item 3: Campus.Life -->
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="product-icon-box icon-modernize me-3">
+                                                    <i class="fas fa-university"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="product-title">Campus.Life</div>
+                                                    <div class="product-subtitle">Deployed</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="progress-val">Education</td>
+                                        <td><span class="badge badge-custom badge-low">Deployed</span></td>
+                                        <td class="text-end budget-text">5 campuses</td>
+                                    </tr>
+
+                                    <!-- Item 4: Fact Inc -->
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="product-icon-box icon-minecraft me-3">
+                                                    <i class="fas fa-building"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="product-title">Fact Inc</div>
+                                                    <div class="product-subtitle">Businesses</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="progress-val">Incorporated</td>
+                                        <td><span class="badge badge-custom badge-high">Growth</span></td>
+                                        <td class="text-end budget-text">720</td>
+                                    </tr>
+
+                                     <!-- Item 5: Fact Signs -->
+                                     <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="product-icon-box icon-dashboard me-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                    <i class="fas fa-file-signature"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="product-title">Fact Signs</div>
+                                                    <div class="product-subtitle">Signatures</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="progress-val">Processed</td>
+                                        <td><span class="badge badge-custom badge-medium">Active</span></td>
+                                        <td class="text-end budget-text">45 k</td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div> <!-- End Table Responsive -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================= SCRIPTS ========================= -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initReportsChart();
+            initCustomerSparkline();
+            initProjectSparkline();
+            initTrafficChart();
+            initBarChart();
+        });
+
+        // 1. Reports Chart (Users/Revenue)
+        let reportsChart;
+        function initReportsChart() {
+            const options = {
+                series: [{ name: 'Growth', data: [20, 35, 45, 35, 40, 55, 65, 80] }], 
+                chart: { height: 350, type: 'area', toolbar: { show: false }, fontFamily: 'Open Sans, sans-serif' },
+                markers: { size: 2 },
+                colors: ['#4154f1'],
+                fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.4, stops: [0, 90, 100] } },
+                dataLabels: { enabled: false },
+                stroke: { curve: 'smooth', width: 2 },
+                xaxis: { categories: ["Q1", "Feb", "Mar", "Apr", "Apr", "May", "Jun", "Jul"], tooltip: { enabled: false } },
+                grid: { show: true, strokeDashArray: 0, xaxis: { lines: { show: false } } }
+            };
+            reportsChart = new ApexCharts(document.querySelector("#reportsChart"), options);
+            reportsChart.render();
+        }
+
+        // 2. Customers Sparkline (For Products Launched)
+        function initCustomerSparkline() {
+            const options = {
+                series: [{ data: [2, 4, 3, 5, 6, 4, 5, 6] }],
+                chart: { type: 'line', width: '100%', height: 80, sparkline: { enabled: true } },
+                stroke: { curve: 'smooth', width: 3, colors: ['#00a79d'] },
+                tooltip: { enabled: false }
+            };
+            new ApexCharts(document.querySelector("#customersSparkline"), options).render();
+        }
+
+        // 3. Projects Sparkline (For Avg Time to Go-Live)
+        function initProjectSparkline() {
+            const options = {
+                series: [{ data: [6, 5, 5, 4, 3, 4, 3, 4] }],
+                chart: { type: 'bar', width: '100%', height: 80, sparkline: { enabled: true } },
+                plotOptions: { bar: { borderRadius: 4, columnWidth: '50%' } },
+                colors: ['#ffffff'],
+                fill: { opacity: 0.6 },
+                tooltip: { enabled: false }
+            };
+            new ApexCharts(document.querySelector("#projectsSparkline"), options).render();
+        }
+
+        // 4. Website Traffic (Donut -> Revenue / User Breakdown)
+        function initTrafficChart() {
+            const chartDom = document.getElementById('trafficChart');
+            const myChart = echarts.init(chartDom);
+            const option = {
+                tooltip: { trigger: 'item' },
+                legend: { top: '5%', left: 'center', icon: 'roundRect' },
+                series: [{
+                    name: 'Access From',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['50%', '60%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                    label: { show: false, position: 'center' },
+                    emphasis: { label: { show: true, fontSize: '18', fontWeight: 'bold', formatter: '{c}%\n{b}' } },
+                    labelLine: { show: false },
+                    data: [
+                        { value: 40, name: 'Z Engage', itemStyle: { color: '#5470c6' } },
+                        { value: 20, name: 'Xtraces', itemStyle: { color: '#91cc75' } },
+                        { value: 15, name: 'Lifecykull', itemStyle: { color: '#fac858' } },
+                        { value: 17, name: 'Compliance', itemStyle: { color: '#ee6666' } },
+                        { value: 8, name: 'Other', itemStyle: { color: '#73c0de' } }
+                    ]
+                }]
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        // 5. Bar Chart (REVERTED to Previous Style, but with Fact-Ops Data)
+        function initBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q1', 'Q4'],
+                    datasets: [{
+                        label: 'Clients Growth',
+                        data: [10, 15, 25, 30, 35, 45, 65],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(255, 159, 64, 0.2)',
+                            'rgba(255, 205, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(153, 102, 255, 0.2)',
+                            'rgba(201, 203, 207, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgb(255, 99, 132)',
+                            'rgb(255, 159, 64)',
+                            'rgb(255, 205, 86)',
+                            'rgb(75, 192, 192)',
+                            'rgb(54, 162, 235)',
+                            'rgb(153, 102, 255)',
+                            'rgb(201, 203, 207)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true }, x: { grid: { display: false } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

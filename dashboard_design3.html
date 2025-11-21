@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z.Apps Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            /* Dark Theme (Default) */
+            --primary: #6366f1;
+            --primary-light: rgba(99, 102, 241, 0.1);
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #0f172a;
+            --dark-card: #1e293b;
+            --light: #ffffff;
+            --gray: #94a3b8;
+            --gray-light: #f1f5f9;
+            --border: #334155;
+            
+            /* Studio colors */
+            --web-studio: #3b82f6;
+            --app-studio: #8b5cf6;
+            --agentic-studio: #10b981;
+
+            /* Theme switching variables */
+            --bg-color: var(--dark);
+            --card-bg: var(--dark-card);
+            --text-color: var(--gray-light);
+            --text-muted: var(--gray);
+            --border-color: var(--border);
+            --header-bg: var(--dark);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --header-bg: #ffffff;
+            --primary-light: rgba(99, 102, 241, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--header-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .logo-text span {
+            color: var(--primary);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-switch {
+            display: inline-block;
+            height: 26px;
+            position: relative;
+            width: 50px;
+        }
+
+        .theme-switch input {
+            display: none;
+        }
+
+        .slider {
+            background-color: var(--border-color);
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            background-color: white;
+            bottom: 3px;
+            content: "";
+            height: 20px;
+            left: 3px;
+            position: absolute;
+            transition: .4s;
+            width: 20px;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .slider .fas {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+        }
+
+        .slider .fa-sun {
+            left: 6px;
+            color: #f59e0b;
+        }
+
+        .slider .fa-moon {
+            right: 6px;
+            color: #e2e8f0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .studio-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .studio-filter {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .studio-filter.active, .studio-filter:hover {
+            color: white;
+            border-color: currentColor;
+        }
+
+        .studio-filter.web-studio.active, .studio-filter.web-studio:hover {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: var(--web-studio);
+        }
+
+        .studio-filter.app-studio.active, .studio-filter.app-studio:hover {
+            background-color: rgba(139, 92, 246, 0.2);
+            color: var(--app-studio);
+        }
+
+        .studio-filter.agentic-studio.active, .studio-filter.agentic-studio:hover {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--agentic-studio);
+        }
+
+        .studio-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .web-studio .studio-indicator {
+            background-color: var(--web-studio);
+        }
+
+        .app-studio .studio-indicator {
+            background-color: var(--app-studio);
+        }
+
+        .agentic-studio .studio-indicator {
+            background-color: var(--agentic-studio);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-left: 4px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .card-change {
+            font-size: 13px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-change.negative {
+            color: var(--error);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .chart-actions select {
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            padding: 6px 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .small-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .small-chart-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .small-chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .small-chart-wrapper {
+            position: relative;
+            height: 200px;
+        }
+
+        .studio-performance {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .studio-performance-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: var(--primary-light);
+        }
+
+        .studio-performance-value {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .studio-performance-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .studio-performance-item.web-studio {
+            border-bottom: 3px solid var(--web-studio);
+        }
+
+        .studio-performance-item.app-studio {
+            border-bottom: 3px solid var(--app-studio);
+        }
+
+        .studio-performance-item.agentic-studio {
+            border-bottom: 3px solid var(--agentic-studio);
+        }
+
+        .analytics-section {
+            margin-top: 30px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analytics-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analytics-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .analytics-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 15px;
+        }
+
+        .analytics-list {
+            list-style-type: none;
+        }
+
+        .analytics-list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .analytics-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .analytics-item-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analytics-item-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-high {
+            background-color: var(--success);
+        }
+
+        .status-medium {
+            background-color: var(--warning);
+        }
+
+        .status-low {
+            background-color: var(--error);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .web-progress {
+            background-color: var(--web-studio);
+        }
+
+        .app-progress {
+            background-color: var(--app-studio);
+        }
+
+        .agentic-progress {
+            background-color: var(--agentic-studio);
+        }
+
+        @media (max-width: 1200px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .small-charts {
+                grid-template-columns: 1fr;
+            }
+            
+            .studio-performance {
+                flex-direction: column;
+            }
+            
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-container {
+                padding: 15px;
+            }
+            
+            .filters, .studio-filters {
+                gap: 10px;
+            }
+            
+            .filter-btn, .studio-filter {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">Z</div>
+                <div class="logo-text">Z<span>.Apps</span></div>
+            </div>
+            
+            <div class="header-controls">
+                <div class="theme-switch-wrapper">
+                    <i class="fas fa-sun"></i>
+                    <label class="theme-switch" for="checkbox">
+                        <input type="checkbox" id="checkbox" />
+                        <div class="slider">
+                            <i class="fas fa-sun"></i>
+                            <i class="fas fa-moon"></i>
+                        </div>
+                    </label>
+                    <i class="fas fa-moon"></i>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-avatar">JD</div>
+                    <div>
+                        <div style="font-weight: 600;">John Doe</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Admin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="week">Last 7 Days</button>
+            <button class="filter-btn" data-filter="month">Last 30 Days</button>
+            <button class="filter-btn" data-filter="year">This Year</button>
+        </div>
+
+        <!-- Studio Filters -->
+        <div class="studio-filters">
+            <div class="studio-filter web-studio active" data-studio="all">
+                <div class="studio-indicator"></div>
+                All Studios
+            </div>
+            <div class="studio-filter web-studio" data-studio="web">
+                <div class="studio-indicator"></div>
+                Web Studio
+            </div>
+            <div class="studio-filter app-studio" data-studio="app">
+                <div class="studio-indicator"></div>
+                App Studio
+            </div>
+            <div class="studio-filter agentic-studio" data-studio="agentic">
+                <div class="studio-indicator"></div>
+                Agentic Studio
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-briefcase"></i>
+                    Active Projects
+                </div>
+                <div class="card-value" id="active-projects">42</div>
+                <div class="card-change">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="active-projects-change">+3 this month</span>
+                </div>
+                <div class="studio-performance">
+                    <div class="studio-performance-item web-studio">
+                        <div class="studio-performance-value" id="web-projects">18</div>
+                        <div class="studio-performance-label">Web</div>
+                    </div>
+                    <div class="studio-performance-item app-studio">
+                        <div class="studio-performance-value" id="app-projects">15</div>
+                        <div class="studio-performance-label">App</div>
+                    </div>
+                    <div class="studio-performance-item agentic-studio">
+                        <div class="studio-performance-value" id="agentic-projects">9</div>
+                        <div class="studio-performance-label">Agentic</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-users"></i>
+                    Total Customers
+                </div>
+                <div class="card-value" id="total-customers">2,148</div>
+                <div class="card-change">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="customers-change">+12% from last month</span>
+                </div>
+                <div class="studio-performance">
+                    <div class="studio-performance-item web-studio">
+                        <div class="studio-performance-value" id="web-customers">1,024</div>
+                        <div class="studio-performance-label">Web</div>
+                    </div>
+                    <div class="studio-performance-item app-studio">
+                        <div class="studio-performance-value" id="app-customers">784</div>
+                        <div class="studio-performance-label">App</div>
+                    </div>
+                    <div class="studio-performance-item agentic-studio">
+                        <div class="studio-performance-value" id="agentic-customers">340</div>
+                        <div class="studio-performance-label">Agentic</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-chart-line"></i>
+                    Monthly Revenue
+                </div>
+                <div class="card-value" id="monthly-revenue">$142,860</div>
+                <div class="card-change">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="revenue-change">+8.5% growth</span>
+                </div>
+                <div class="studio-performance">
+                    <div class="studio-performance-item web-studio">
+                        <div class="studio-performance-value" id="web-revenue">$68K</div>
+                        <div class="studio-performance-label">Web</div>
+                    </div>
+                    <div class="studio-performance-item app-studio">
+                        <div class="studio-performance-value" id="app-revenue">$52K</div>
+                        <div class="studio-performance-label">App</div>
+                    </div>
+                    <div class="studio-performance-item agentic-studio">
+                        <div class="studio-performance-value" id="agentic-revenue">$22K</div>
+                        <div class="studio-performance-label">Agentic</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-tasks"></i>
+                    Project Completion
+                </div>
+                <div class="card-value" id="project-completion">82%</div>
+                <div class="card-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span id="completion-change">-2% from last month</span>
+                </div>
+                <div class="studio-performance">
+                    <div class="studio-performance-item web-studio">
+                        <div class="studio-performance-value" id="web-completion">85%</div>
+                        <div class="studio-performance-label">Web</div>
+                    </div>
+                    <div class="studio-performance-item app-studio">
+                        <div class="studio-performance-value" id="app-completion">80%</div>
+                        <div class="studio-performance-label">App</div>
+                    </div>
+                    <div class="studio-performance-item agentic-studio">
+                        <div class="studio-performance-value" id="agentic-completion">78%</div>
+                        <div class="studio-performance-label">Agentic</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-container">
+            <!-- Line/Area Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Revenue Growth by Studio</div>
+                    <div class="chart-actions">
+                        <select id="revenuePeriod">
+                            <option>Last 6 Months</option>
+                            <option>Last Year</option>
+                            <option>All Time</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Customer Distribution</div>
+                    <div class="chart-actions">
+                        <select id="piePeriod">
+                            <option>Current</option>
+                            <option>Previous Quarter</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Small Charts Section -->
+        <div class="small-charts">
+            <!-- Vertical Bar Chart -->
+            <div class="small-chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Studio Performance</div>
+                </div>
+                <div class="small-chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Small Line Chart -->
+            <div class="small-chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Monthly Growth</div>
+                </div>
+                <div class="small-chart-wrapper">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <div class="analytics-title">Top Performing Projects</div>
+                    <ul class="analytics-list" id="top-projects">
+                        <!-- Will be populated by JavaScript -->
+                    </ul>
+                </div>
+                
+                <div class="analytics-card">
+                    <div class="analytics-title">Studio Performance</div>
+                    <ul class="analytics-list" id="studio-performance">
+                        <!-- Will be populated by JavaScript -->
+                    </ul>
+                </div>
+                
+                <div class="analytics-card">
+                    <div class="analytics-title">Customer Satisfaction</div>
+                    <ul class="analytics-list" id="customer-satisfaction">
+                        <!-- Will be populated by JavaScript -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme switching functionality
+        const toggleSwitch = document.querySelector('#checkbox');
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+
+        // Set the initial theme
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        
+        if (currentTheme === 'light') {
+            toggleSwitch.checked = true;
+        }
+
+        // Switch theme function
+        function switchTheme(e) {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                updateChartThemes('light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                updateChartThemes('dark');
+            }    
+        }
+
+        // Add event listener to the toggle switch
+        toggleSwitch.addEventListener('change', switchTheme, false);
+
+        // Function to update chart colors based on theme
+        function updateChartThemes(theme) {
+            const isLight = theme === 'light';
+            
+            // Update Chart.js global defaults
+            Chart.defaults.color = isLight ? '#64748b' : '#94a3b8';
+            Chart.defaults.borderColor = isLight ? '#e2e8f0' : '#334155';
+            
+            // Update each chart
+            if (revenueChart) {
+                revenueChart.options.scales.x.ticks.color = isLight ? '#64748b' : '#94a3b8';
+                revenueChart.options.scales.y.ticks.color = isLight ? '#64748b' : '#94a3b8';
+                revenueChart.options.scales.y.grid.color = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+                revenueChart.update();
+            }
+            
+            if (pieChart) {
+                pieChart.options.plugins.legend.labels.color = isLight ? '#64748b' : '#94a3b8';
+                pieChart.update();
+            }
+            
+            if (barChart) {
+                barChart.options.scales.x.ticks.color = isLight ? '#64748b' : '#94a3b8';
+                barChart.options.scales.y.ticks.color = isLight ? '#64748b' : '#94a3b8';
+                barChart.options.scales.y.grid.color = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+                barChart.update();
+            }
+            
+            if (lineChart) {
+                lineChart.options.scales.x.ticks.color = isLight ? '#64748b' : '#94a3b8';
+                lineChart.update();
+            }
+        }
+
+        // Comprehensive data for different time periods and studios
+        const dataByPeriod = {
+            all: {
+                projects: { total: 42, web: 18, app: 15, agentic: 9 },
+                customers: { total: 2148, web: 1024, app: 784, agentic: 340 },
+                revenue: { total: 142860, web: 68000, app: 52000, agentic: 22000 },
+                completion: { total: 82, web: 85, app: 80, agentic: 78 },
+                change: {
+                    projects: "+3 this month",
+                    customers: "+12% from last month",
+                    revenue: "+8.5% growth",
+                    completion: "-2% from last month"
+                },
+                analytics: {
+                    topProjects: [
+                        { name: "E-commerce Platform", studio: "web", progress: 95 },
+                        { name: "Mobile Banking App", studio: "app", progress: 88 },
+                        { name: "AI Customer Service", studio: "agentic", progress: 82 },
+                        { name: "Portfolio Website", studio: "web", progress: 78 },
+                        { name: "Fitness Tracker", studio: "app", progress: 75 }
+                    ],
+                    studioPerformance: [
+                        { name: "Web Studio", value: 92, status: "high" },
+                        { name: "App Studio", value: 85, status: "medium" },
+                        { name: "Agentic Studio", value: 78, status: "low" }
+                    ],
+                    customerSatisfaction: [
+                        { name: "Web Studio", value: 4.8 },
+                        { name: "App Studio", value: 4.6 },
+                        { name: "Agentic Studio", value: 4.3 }
+                    ]
+                }
+            },
+            today: {
+                projects: { total: 5, web: 2, app: 2, agentic: 1 },
+                customers: { total: 24, web: 12, app: 8, agentic: 4 },
+                revenue: { total: 3840, web: 1800, app: 1400, agentic: 640 },
+                completion: { total: 85, web: 88, app: 83, agentic: 80 },
+                change: {
+                    projects: "+1 today",
+                    customers: "+2 today",
+                    revenue: "+$420 today",
+                    completion: "+1% today"
+                },
+                analytics: {
+                    topProjects: [
+                        { name: "E-commerce Platform", studio: "web", progress: 95 },
+                        { name: "Mobile Banking App", studio: "app", progress: 88 },
+                        { name: "AI Customer Service", studio: "agentic", progress: 82 }
+                    ],
+                    studioPerformance: [
+                        { name: "Web Studio", value: 94, status: "high" },
+                        { name: "App Studio", value: 87, status: "medium" },
+                        { name: "Agentic Studio", value: 81, status: "low" }
+                    ],
+                    customerSatisfaction: [
+                        { name: "Web Studio", value: 4.9 },
+                        { name: "App Studio", value: 4.7 },
+                        { name: "Agentic Studio", value: 4.4 }
+                    ]
+                }
+            },
+            week: {
+                projects: { total: 18, web: 8, app: 6, agentic: 4 },
+                customers: { total: 124, web: 64, app: 42, agentic: 18 },
+                revenue: { total: 25200, web: 12000, app: 9200, agentic: 4000 },
+                completion: { total: 84, web: 87, app: 82, agentic: 79 },
+                change: {
+                    projects: "+4 this week",
+                    customers: "+18 this week",
+                    revenue: "+$2,100 this week",
+                    completion: "+1% this week"
+                },
+                analytics: {
+                    topProjects: [
+                        { name: "E-commerce Platform", studio: "web", progress: 95 },
+                        { name: "Mobile Banking App", studio: "app", progress: 88 },
+                        { name: "AI Customer Service", studio: "agentic", progress: 82 },
+                        { name: "Portfolio Website", studio: "web", progress: 78 }
+                    ],
+                    studioPerformance: [
+                        { name: "Web Studio", value: 93, status: "high" },
+                        { name: "App Studio", value: 86, status: "medium" },
+                        { name: "Agentic Studio", value: 80, status: "low" }
+                    ],
+                    customerSatisfaction: [
+                        { name: "Web Studio", value: 4.8 },
+                        { name: "App Studio", value: 4.6 },
+                        { name: "Agentic Studio", value: 4.3 }
+                    ]
+                }
+            },
+            month: {
+                projects: { total: 42, web: 18, app: 15, agentic: 9 },
+                customers: { total: 2148, web: 1024, app: 784, agentic: 340 },
+                revenue: { total: 142860, web: 68000, app: 52000, agentic: 22000 },
+                completion: { total: 82, web: 85, app: 80, agentic: 78 },
+                change: {
+                    projects: "+3 this month",
+                    customers: "+12% from last month",
+                    revenue: "+8.5% growth",
+                    completion: "-2% from last month"
+                },
+                analytics: {
+                    topProjects: [
+                        { name: "E-commerce Platform", studio: "web", progress: 95 },
+                        { name: "Mobile Banking App", studio: "app", progress: 88 },
+                        { name: "AI Customer Service", studio: "agentic", progress: 82 },
+                        { name: "Portfolio Website", studio: "web", progress: 78 },
+                        { name: "Fitness Tracker", studio: "app", progress: 75 }
+                    ],
+                    studioPerformance: [
+                        { name: "Web Studio", value: 92, status: "high" },
+                        { name: "App Studio", value: 85, status: "medium" },
+                        { name: "Agentic Studio", value: 78, status: "low" }
+                    ],
+                    customerSatisfaction: [
+                        { name: "Web Studio", value: 4.8 },
+                        { name: "App Studio", value: 4.6 },
+                        { name: "Agentic Studio", value: 4.3 }
+                    ]
+                }
+            },
+            year: {
+                projects: { total: 342, web: 158, app: 125, agentic: 59 },
+                customers: { total: 12560, web: 6850, app: 4120, agentic: 1590 },
+                revenue: { total: 1285200, web: 685000, app: 425000, agentic: 175200 },
+                completion: { total: 79, web: 82, app: 78, agentic: 75 },
+                change: {
+                    projects: "+42 this year",
+                    customers: "+18% from last year",
+                    revenue: "+12.5% growth",
+                    completion: "-1% from last year"
+                },
+                analytics: {
+                    topProjects: [
+                        { name: "Enterprise CRM", studio: "web", progress: 100 },
+                        { name: "Travel Booking App", studio: "app", progress: 100 },
+                        { name: "Smart Home System", studio: "agentic", progress: 100 },
+                        { name: "E-learning Platform", studio: "web", progress: 98 },
+                        { name: "Health Monitoring", studio: "app", progress: 96 }
+                    ],
+                    studioPerformance: [
+                        { name: "Web Studio", value: 89, status: "high" },
+                        { name: "App Studio", value: 83, status: "medium" },
+                        { name: "Agentic Studio", value: 76, status: "low" }
+                    ],
+                    customerSatisfaction: [
+                        { name: "Web Studio", value: 4.7 },
+                        { name: "App Studio", value: 4.5 },
+                        { name: "Agentic Studio", value: 4.2 }
+                    ]
+                }
+            }
+        };
+
+        // Chart instances
+        let revenueChart, pieChart, barChart, lineChart;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            updateDashboardData('all');
+            
+            // Add event listeners to filters
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active button
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Get the filter type
+                    const filterType = this.getAttribute('data-filter');
+                    
+                    // Update the dashboard data based on filter
+                    updateDashboardData(filterType);
+                });
+            });
+
+            // Studio filter functionality
+            document.querySelectorAll('.studio-filter').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active button
+                    document.querySelectorAll('.studio-filter').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Get the studio type
+                    const studioType = this.getAttribute('data-studio');
+                    
+                    // Update the charts based on studio filter
+                    updateChartsByStudio(studioType);
+                });
+            });
+
+            // Filter change handlers for dropdowns
+            document.getElementById('revenuePeriod').addEventListener('change', function() {
+                updateRevenueChart(this.value);
+            });
+
+            document.getElementById('piePeriod').addEventListener('change', function() {
+                updatePieChart(this.value);
+            });
+        });
+
+        // Function to update dashboard data based on selected filter
+        function updateDashboardData(period) {
+            const data = dataByPeriod[period];
+            
+            // Update stat cards
+            document.getElementById('active-projects').textContent = data.projects.total;
+            document.getElementById('total-customers').textContent = data.customers.total.toLocaleString();
+            document.getElementById('monthly-revenue').textContent = '$' + data.revenue.total.toLocaleString();
+            document.getElementById('project-completion').textContent = data.completion.total + '%';
+            
+            // Update change indicators
+            document.getElementById('active-projects-change').textContent = data.change.projects;
+            document.getElementById('customers-change').textContent = data.change.customers;
+            document.getElementById('revenue-change').textContent = data.change.revenue;
+            document.getElementById('completion-change').textContent = data.change.completion;
+            
+            // Update studio performance sections
+            updateStudioPerformance(data);
+            
+            // Update analytics sections
+            updateAnalyticsSections(data.analytics);
+            
+            // Update charts with new data
+            updateChartsWithPeriodData(period);
+        }
+
+        // Function to update studio performance sections
+        function updateStudioPerformance(data) {
+            // Projects
+            document.getElementById('web-projects').textContent = data.projects.web;
+            document.getElementById('app-projects').textContent = data.projects.app;
+            document.getElementById('agentic-projects').textContent = data.projects.agentic;
+            
+            // Customers
+            document.getElementById('web-customers').textContent = data.customers.web.toLocaleString();
+            document.getElementById('app-customers').textContent = data.customers.app.toLocaleString();
+            document.getElementById('agentic-customers').textContent = data.customers.agentic.toLocaleString();
+            
+            // Revenue
+            document.getElementById('web-revenue').textContent = '$' + (data.revenue.web / 1000).toFixed(0) + 'K';
+            document.getElementById('app-revenue').textContent = '$' + (data.revenue.app / 1000).toFixed(0) + 'K';
+            document.getElementById('agentic-revenue').textContent = '$' + (data.revenue.agentic / 1000).toFixed(0) + 'K';
+            
+            // Completion
+            document.getElementById('web-completion').textContent = data.completion.web + '%';
+            document.getElementById('app-completion').textContent = data.completion.app + '%';
+            document.getElementById('agentic-completion').textContent = data.completion.agentic + '%';
+        }
+
+        // Function to update analytics sections
+        function updateAnalyticsSections(analytics) {
+            // Top Projects
+            const topProjectsList = document.getElementById('top-projects');
+            topProjectsList.innerHTML = '';
+            
+            analytics.topProjects.forEach(project => {
+                const listItem = document.createElement('li');
+                listItem.className = 'analytics-list-item';
+                
+                const progressBarClass = project.studio === 'web' ? 'web-progress' : 
+                                       project.studio === 'app' ? 'app-progress' : 'agentic-progress';
+                
+                listItem.innerHTML = `
+                    <div class="analytics-item-name">
+                        <span class="status-indicator ${progressBarClass.replace('-progress', '')}"></span>
+                        ${project.name}
+                    </div>
+                    <div class="analytics-item-value">${project.progress}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${progressBarClass}" style="width: ${project.progress}%"></div>
+                    </div>
+                `;
+                
+                topProjectsList.appendChild(listItem);
+            });
+            
+            // Studio Performance
+            const studioPerformanceList = document.getElementById('studio-performance');
+            studioPerformanceList.innerHTML = '';
+            
+            analytics.studioPerformance.forEach(studio => {
+                const listItem = document.createElement('li');
+                listItem.className = 'analytics-list-item';
+                
+                listItem.innerHTML = `
+                    <div class="analytics-item-name">
+                        <span class="status-indicator status-${studio.status}"></span>
+                        ${studio.name}
+                    </div>
+                    <div class="analytics-item-value">${studio.value}%</div>
+                `;
+                
+                studioPerformanceList.appendChild(listItem);
+            });
+            
+            // Customer Satisfaction
+            const customerSatisfactionList = document.getElementById('customer-satisfaction');
+            customerSatisfactionList.innerHTML = '';
+            
+            analytics.customerSatisfaction.forEach(studio => {
+                const listItem = document.createElement('li');
+                listItem.className = 'analytics-list-item';
+                
+                // Determine color based on rating
+                let ratingClass = 'status-low';
+                if (studio.value >= 4.7) ratingClass = 'status-high';
+                else if (studio.value >= 4.4) ratingClass = 'status-medium';
+                
+                listItem.innerHTML = `
+                    <div class="analytics-item-name">
+                        <span class="status-indicator ${ratingClass}"></span>
+                        ${studio.name}
+                    </div>
+                    <div class="analytics-item-value">${studio.value}/5.0</div>
+                `;
+                
+                customerSatisfactionList.appendChild(listItem);
+            });
+        }
+
+        // Function to update charts based on studio filter
+        function updateChartsByStudio(studio) {
+            // In a real application, you would fetch new data based on the studio filter
+            console.log('Charts updated for studio:', studio);
+            
+            // For demo purposes, we'll just update the chart titles and adjust data
+            if (studio === 'all') {
+                document.querySelector('#revenueChart').closest('.chart-card').querySelector('.chart-title').textContent = 'Revenue Growth by Studio';
+                document.querySelector('#barChart').closest('.small-chart-card').querySelector('.chart-title').textContent = 'Studio Performance';
+                
+                // Reset to multi-studio data
+                updateRevenueChartData(['Web Studio', 'App Studio', 'Agentic Studio'], [
+                    [32000, 38000, 42000, 48000, 55000, 68000],
+                    [28000, 32000, 38000, 42000, 46000, 52000],
+                    [12000, 14000, 16000, 18000, 20000, 22000]
+                ]);
+                
+                updateBarChartData(['Web Studio', 'App Studio', 'Agentic Studio'], [92, 85, 78]);
+            } else if (studio === 'web') {
+                document.querySelector('#revenueChart').closest('.chart-card').querySelector('.chart-title').textContent = 'Web Studio Revenue Growth';
+                document.querySelector('#barChart').closest('.small-chart-card').querySelector('.chart-title').textContent = 'Web Studio Performance';
+                
+                // Show only web studio data
+                updateRevenueChartData(['Web Studio'], [[32000, 38000, 42000, 48000, 55000, 68000]]);
+                updateBarChartData(['Web Studio'], [92]);
+            } else if (studio === 'app') {
+                document.querySelector('#revenueChart').closest('.chart-card').querySelector('.chart-title').textContent = 'App Studio Revenue Growth';
+                document.querySelector('#barChart').closest('.small-chart-card').querySelector('.chart-title').textContent = 'App Studio Performance';
+                
+                // Show only app studio data
+                updateRevenueChartData(['App Studio'], [[28000, 32000, 38000, 42000, 46000, 52000]]);
+                updateBarChartData(['App Studio'], [85]);
+            } else if (studio === 'agentic') {
+                document.querySelector('#revenueChart').closest('.chart-card').querySelector('.chart-title').textContent = 'Agentic Studio Revenue Growth';
+                document.querySelector('#barChart').closest('.small-chart-card').querySelector('.chart-title').textContent = 'Agentic Studio Performance';
+                
+                // Show only agentic studio data
+                updateRevenueChartData(['Agentic Studio'], [[12000, 14000, 16000, 18000, 20000, 22000]]);
+                updateBarChartData(['Agentic Studio'], [78]);
+            }
+        }
+
+        // Function to update charts with period-specific data
+        function updateChartsWithPeriodData(period) {
+            // In a real application, you would fetch new chart data based on the period
+            console.log('Charts updated for period:', period);
+            
+            // For demo purposes, we'll adjust the data slightly based on period
+            let revenueData, performanceData;
+            
+            switch(period) {
+                case 'today':
+                    revenueData = [
+                        [300, 450, 600, 800, 1000, 1800],
+                        [200, 350, 500, 650, 900, 1400],
+                        [100, 150, 200, 250, 350, 640]
+                    ];
+                    performanceData = [94, 87, 81];
+                    break;
+                case 'week':
+                    revenueData = [
+                        [8000, 9000, 10000, 10500, 11000, 12000],
+                        [6000, 7000, 8000, 8500, 9000, 9200],
+                        [2000, 2500, 3000, 3500, 3800, 4000]
+                    ];
+                    performanceData = [93, 86, 80];
+                    break;
+                case 'month':
+                    revenueData = [
+                        [32000, 38000, 42000, 48000, 55000, 68000],
+                        [28000, 32000, 38000, 42000, 46000, 52000],
+                        [12000, 14000, 16000, 18000, 20000, 22000]
+                    ];
+                    performanceData = [92, 85, 78];
+                    break;
+                case 'year':
+                    revenueData = [
+                        [45000, 98000, 125000, 220000, 450000, 685000],
+                        [35000, 75000, 98000, 185000, 320000, 425000],
+                        [15000, 32000, 45000, 78000, 125000, 175200]
+                    ];
+                    performanceData = [89, 83, 76];
+                    break;
+                default: // all
+                    revenueData = [
+                        [32000, 38000, 42000, 48000, 55000, 68000],
+                        [28000, 32000, 38000, 42000, 46000, 52000],
+                        [12000, 14000, 16000, 18000, 20000, 22000]
+                    ];
+                    performanceData = [92, 85, 78];
+            }
+            
+            updateRevenueChartData(['Web Studio', 'App Studio', 'Agentic Studio'], revenueData);
+            updateBarChartData(['Web Studio', 'App Studio', 'Agentic Studio'], performanceData);
+        }
+
+        // Initialize all charts
+        function initializeCharts() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const isLight = currentTheme === 'light';
+            const textColor = isLight ? '#64748b' : '#94a3b8';
+            const gridColor = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+            
+            // Set Chart.js defaults
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = isLight ? '#e2e8f0' : '#334155';
+            
+            // Revenue Chart (Line/Area Chart)
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Web Studio',
+                            data: [32000, 38000, 42000, 48000, 55000, 68000],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#3b82f6',
+                            pointBorderColor: isLight ? '#ffffff' : '#1e293b',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'App Studio',
+                            data: [28000, 32000, 38000, 42000, 46000, 52000],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointBorderColor: isLight ? '#ffffff' : '#1e293b',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Agentic Studio',
+                            data: [12000, 14000, 16000, 18000, 20000, 22000],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: isLight ? '#ffffff' : '#1e293b',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: textColor,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Web Studio', 'App Studio', 'Agentic Studio'],
+                    datasets: [{
+                        data: [1024, 784, 340],
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#8b5cf6',
+                            '#10b981'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                color: textColor
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Web Studio', 'App Studio', 'Agentic Studio'],
+                    datasets: [{
+                        label: 'Performance Score',
+                        data: [92, 85, 78],
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#8b5cf6',
+                            '#10b981'
+                        ],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Small Line Chart
+            const lineCtx = document.getElementById('lineChart').getContext('2d');
+            lineChart = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Growth Rate',
+                        data: [12, 15, 18, 22, 25, 28],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update revenue chart data
+        function updateRevenueChartData(labels, data) {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const isLight = currentTheme === 'light';
+            
+            revenueChart.data.datasets = [];
+            
+            labels.forEach((label, index) => {
+                let color;
+                if (label.includes('Web')) color = '#3b82f6';
+                else if (label.includes('App')) color = '#8b5cf6';
+                else color = '#10b981';
+                
+                revenueChart.data.datasets.push({
+                    label: label,
+                    data: data[index],
+                    borderColor: color,
+                    backgroundColor: color + '20', // Add transparency
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: color,
+                    pointBorderColor: isLight ? '#ffffff' : '#1e293b',
+                    pointBorderWidth: 2
+                });
+            });
+            
+            revenueChart.update();
+        }
+
+        // Update bar chart data
+        function updateBarChartData(labels, data) {
+            barChart.data.labels = labels;
+            barChart.data.datasets[0].data = data;
+            
+            // Update colors based on labels
+            const backgroundColors = labels.map(label => {
+                if (label.includes('Web')) return '#3b82f6';
+                else if (label.includes('App')) return '#8b5cf6';
+                else return '#10b981';
+            });
+            
+            barChart.data.datasets[0].backgroundColor = backgroundColors;
+            barChart.update();
+        }
+
+        // Update revenue chart based on period selection
+        function updateRevenueChart(period) {
+            console.log('Revenue chart updated for period:', period);
+            // In a real app, you would fetch new data based on the period
+        }
+
+        // Update pie chart based on period selection
+        function updatePieChart(period) {
+            console.log('Pie chart updated for period:', period);
+            // In a real app, you would fetch new data based on the period
+        }
+    </script>
+</body>
+</html>
